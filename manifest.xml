@@ -10,13 +10,12 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="PhishGuard"/>
   <Description DefaultValue="Real-time phishing detection for Outlook"/>
-
-  <IconUrl DefaultValue="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiley_head_happy.svg/64px-Smiley_head_happy.svg.png"/>
-  <HighResolutionIconUrl DefaultValue="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiley_head_happy.svg/128px-Smiley_head_happy.svg.png"/>
-  <SupportUrl DefaultValue="https://localhost:3000"/>
+  <IconUrl DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/icon-128.png"/>
+  <SupportUrl DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook"/>
 
   <AppDomains>
-    <AppDomain>localhost</AppDomain>
+    <AppDomain>dricoupee-hub.github.io</AppDomain>
   </AppDomains>
 
   <Hosts>
@@ -32,7 +31,7 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
+        <SourceLocation DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/taskpane.html"/>
         <RequestedHeight>550</RequestedHeight>
       </DesktopSettings>
     </Form>
@@ -87,13 +86,13 @@
 
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16x16" DefaultValue="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiley_head_happy.svg/16px-Smiley_head_happy.svg.png"/>
-        <bt:Image id="Icon.32x32" DefaultValue="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiley_head_happy.svg/32px-Smiley_head_happy.svg.png"/>
-        <bt:Image id="Icon.80x80" DefaultValue="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiley_head_happy.svg/80px-Smiley_head_happy.svg.png"/>
+        <bt:Image id="Icon.16x16" DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Commands.Url" DefaultValue="https://localhost:3000/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://dricoupee-hub.github.io/phishguard_outlook/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GroupLabel" DefaultValue="PhishGuard"/>
