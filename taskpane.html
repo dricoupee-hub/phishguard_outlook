@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#c9d1d9;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0d1117}
+::-webkit-scrollbar-thumb{background:#30363d;border-radius:2px}
+
+/* Header */
+.pg-hdr{background:#161b22;border-bottom:1px solid #30363d;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-weight:600;font-size:13px;color:#e6edf3;min-height:40px}
+.pg-hdr-left{display:flex;align-items:center;gap:6px}
+.pg-logo{white-space:nowrap}
+.pg-gear{background:none;border:none;color:#8b949e;cursor:pointer;font-size:13px;padding:0 2px;line-height:1}
+.pg-gear:hover{color:#c9d1d9}
+
+/* Body */
+.pg-body{overflow-y:auto;padding:8px 0;height:calc(100vh - 40px)}
+.pg-section{padding:0 12px}
+.pg-idle,.pg-scanning{color:#8b949e;padding:10px 12px;font-size:11px}
+
+/* Risk meter */
+.pg-meter{margin-bottom:8px}
+.pg-risk-label{font-weight:700;font-size:14px;margin-bottom:4px}
+.pg-bar-bg{background:#21262d;border-radius:4px;height:5px;margin-bottom:3px}
+.pg-bar{height:5px;border-radius:4px;transition:width .4s}
+.pg-score{font-size:10px;color:#8b949e}
+
+/* Sender box */
+.pg-sbox{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:7px 9px;margin:5px 12px}
+.pg-slabel{font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.pg-sname{font-weight:600;color:#e6edf3;font-size:12px;word-break:break-all}
+.pg-semail{font-size:11px;color:#58a6ff;word-break:break-all}
+.pg-ssubj{font-size:11px;color:#8b949e;word-break:break-word;margin-top:2px}
+
+/* Section title */
+.pg-sec-title{font-size:10px;font-weight:600;color:#8b949e;text-transform:uppercase;letter-spacing:.8px;margin:8px 0 4px;padding:0 12px}
+.pg-divider{height:1px;background:#21262d;margin:6px 0}
+
+/* Findings */
+.pg-nf{color:#22c55e;font-size:11px;padding:4px 12px}
+.pg-finding{border-radius:5px;padding:6px 9px;margin:0 12px 4px;border:1px solid}
+.pg-f-critical{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3)}
+.pg-f-high{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3)}
+.pg-f-medium{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3)}
+.pg-f-low{background:rgba(132,204,22,.1);border-color:rgba(132,204,22,.3)}
+.pg-f-info{background:rgba(56,139,253,.1);border-color:rgba(56,139,253,.2)}
+.pg-fhdr{display:flex;align-items:center;gap:5px;margin-bottom:2px}
+.pg-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+.pg-b-critical{background:#ef4444;color:#fff}
+.pg-b-high{background:#f97316;color:#fff}
+.pg-b-medium{background:#f59e0b;color:#000}
+.pg-b-low{background:#84cc16;color:#000}
+.pg-b-info{background:#388bfd;color:#fff}
+.pg-cat{font-size:10px;color:#8b949e}
+.pg-ftitle{font-size:11px;font-weight:600;color:#e6edf3;margin-bottom:1px}
+.pg-fdetail{font-size:10px;color:#8b949e;word-break:break-all}
+
+/* VT / attachment */
+.pg-att{background:#161b22;border:1px solid #30363d;border-radius:5px;padding:6px 9px;margin:0 12px 4px;display:flex;flex-direction:column;gap:3px}
+.pg-att-name{font-size:11px;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pg-att-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.pg-att-status{font-size:10px;font-weight:600;white-space:nowrap;padding:2px 6px;border-radius:3px}
+.pg-att-clean{background:rgba(34,197,94,.15);color:#22c55e}
+.pg-att-danger{background:rgba(239,68,68,.15);color:#ef4444}
+.pg-att-warn{background:rgba(245,158,11,.15);color:#f59e0b}
+.pg-att-unknown{background:rgba(139,148,158,.1);color:#8b949e}
+.pg-att-scanning{background:rgba(56,139,253,.1);color:#388bfd}
+
+/* Domain intel */
+.pg-intel-card{background:#161b22;border:1px solid #30363d;border-radius:5px;margin:0 12px 5px;overflow:hidden}
+.pg-intel-hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;cursor:pointer;user-select:none}
+.pg-intel-hdr:hover{background:#1c2128}
+.pg-intel-domain{font-weight:600;font-size:11px;color:#e6edf3;word-break:break-all}
+.pg-intel-type{font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;margin-left:6px}
+.pg-intel-arrow{font-size:10px;color:#8b949e;flex-shrink:0;transition:transform .2s}
+.pg-intel-card.open .pg-intel-arrow{transform:rotate(90deg)}
+.pg-intel-body{display:none;padding:0 9px 7px;border-top:1px solid #21262d}
+.pg-intel-card.open .pg-intel-body{display:block}
+.pg-intel-row{display:flex;align-items:baseline;padding:2px 0;border-bottom:1px solid #0d1117;gap:6px}
+.pg-intel-row:last-child{border-bottom:none}
+.pg-intel-key{font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0;width:70px}
+.pg-intel-val{font-size:10px;color:#c9d1d9;word-break:break-all;flex:1}
+.pg-intel-val.ok{color:#22c55e}
+.pg-intel-val.warn{color:#f59e0b}
+.pg-intel-val.danger{color:#ef4444}
+
+/* Buttons */
+.pg-hbtn{width:calc(100% - 24px);margin:3px 12px;padding:6px 10px;background:#21262d;border:1px solid #30363d;border-radius:5px;color:#c9d1d9;cursor:pointer;font-size:11px;text-align:left}
+.pg-hbtn:hover{background:#30363d}
+.pg-hbtn.ai{background:#6e40c922;border-color:#6e40c966;color:#a371f7}
+.pg-hbtn.ai:hover{background:#6e40c933}
+.pg-wlbtn{width:calc(100% - 24px);margin:2px 12px;padding:5px 10px;background:none;border:1px solid #30363d;border-radius:5px;color:#8b949e;cursor:pointer;font-size:11px;text-align:left}
+.pg-wlbtn:hover{background:#21262d}
+.pg-wlbtn.active{color:#22c55e;border-color:#22c55e}
+
+/* Claude AI box */
+.pg-ai-box{margin:8px 12px 4px;border:1px solid #6e40c944;border-radius:6px;background:#6e40c911;padding:8px 10px;font-size:11px;line-height:1.5;overflow:visible}
+.pg-ai-verdict{font-weight:bold;font-size:12px;margin-bottom:4px}
+.pg-ai-verdict.phishing{color:#f85149}
+.pg-ai-verdict.suspicious{color:#e3b341}
+.pg-ai-verdict.legitimate{color:#3fb950}
+.pg-ai-verdict.unknown{color:#8b949e}
+.pg-ai-summary{color:#c9d1d9;white-space:pre-wrap}
+.pg-ai-running{color:#a371f7;font-style:italic}
+.pg-ai-label{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#6e40c9;margin-top:6px;font-weight:bold}
+
+/* Whitelist */
+.pg-wlsection{padding:0 12px}
+.pg-wlentry{display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:11px;color:#8b949e;border-bottom:1px solid #21262d}
+.pg-wlremove{background:none;border:none;color:#8b949e;cursor:pointer;font-size:12px;padding:0 3px}
+.pg-wlremove:hover{color:#ef4444}
+
+/* Settings */
+#pg-settings{display:none;flex-direction:column;overflow-y:auto;padding:12px}
+#pg-settings.open{display:flex}
+.pg-set-title{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:12px}
+.pg-set-label{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.pg-set-input{width:100%;background:#21262d;border:1px solid #30363d;border-radius:5px;color:#c9d1d9;padding:6px 8px;font-size:11px;box-sizing:border-box;margin-bottom:8px}
+.pg-set-input:focus{outline:none;border-color:#58a6ff}
+.pg-set-btn{width:100%;padding:7px;background:#1f6feb;border:none;border-radius:5px;color:#fff;cursor:pointer;font-size:11px;margin-bottom:6px}
+.pg-set-btn:hover{background:#388bfd}
+.pg-set-btn.secondary{background:#21262d;border:1px solid #30363d;color:#c9d1d9}
+.pg-set-btn.secondary:hover{background:#30363d}
+.pg-set-msg{font-size:10px;color:#22c55e;margin-top:4px;min-height:14px}
+.pg-set-section{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #21262d}
+.pg-set-section:last-child{border-bottom:none}
+.pg-set-hint{font-size:10px;color:#484f58;margin-top:-4px;margin-bottom:8px;line-height:1.4}
+.pg-set-checks label{display:flex;align-items:center;gap:6px;font-size:11px;color:#c9d1d9;padding:3px 0;cursor:pointer}
+.pg-set-checks input[type=checkbox]{accent-color:#1f6feb}
+
+/* Report modal */
+.pg-report-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0d1117;z-index:9999;flex-direction:column}
+.pg-report-modal.open{display:flex}
+.pg-report-hdr{background:#161b22;border-bottom:1px solid #30363d;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pg-report-hdr h3{font-size:12px;font-weight:600;color:#e6edf3;flex:1}
+.pg-report-btn{background:#21262d;border:1px solid #30363d;color:#c9d1d9;padding:3px 9px;border-radius:4px;cursor:pointer;font-size:10px}
+.pg-report-btn:hover{background:#30363d}
+.pg-report-btn.pr{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.pg-report-btn.pr:hover{background:#388bfd}
+.pg-report-pre{flex:1;overflow:auto;padding:12px;font-family:Consolas,"Courier New",monospace;font-size:10px;line-height:1.7;color:#c9d1d9;white-space:pre-wrap;word-break:break-word}
+
+/* Claude panel inside report */
+.pg-claude-panel{width:320px;flex-shrink:0;border-left:1px solid #30363d;display:flex;flex-direction:column;background:#0d1117}
+.pg-claude-panel.hidden{display:none}
+.pg-cp-hdr{background:#161b22;border-bottom:1px solid #30363d;padding:8px 12px;display:flex;align-items:center;gap:6px}
+.pg-cp-title{font-size:12px;font-weight:600;color:#e6edf3;flex:1}
+.pg-cp-close{background:transparent;border:none;color:#8b949e;font-size:14px;cursor:pointer;padding:0 2px}
+.pg-cp-key-row{padding:8px 12px;border-bottom:1px solid #30363d;display:flex;gap:6px}
+#pg-apikey{flex:1;background:#161b22;border:1px solid #30363d;color:#c9d1d9;padding:4px 7px;border-radius:4px;font-size:11px;font-family:monospace;outline:none}
+#pg-apikey:focus{border-color:#388bfd}
+#pg-save-key{font-size:11px;padding:4px 8px;white-space:nowrap;background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:4px;cursor:pointer}
+.pg-cp-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#pg-claude-status{font-size:11px;color:#8b949e;text-align:center;padding:16px 0}
+.pg-cp-response{display:none;font-size:11px;line-height:1.7;color:#c9d1d9}
+.pg-cp-response h3{font-size:11px;font-weight:700;color:#e6edf3;margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid #30363d}
+.pg-cp-section{margin-bottom:10px}
+.verdict-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;font-size:12px;margin-bottom:7px}
+.verdict-phishing{background:#f851491a;color:#f85149;border:1px solid #f8514940}
+.verdict-suspicious{background:#f0883e1a;color:#f0883e;border:1px solid #f0883e40}
+.verdict-legitimate{background:#3fb9501a;color:#3fb950;border:1px solid #3fb95040}
+.verdict-unknown{background:#8b949e1a;color:#8b949e;border:1px solid #8b949e40}
+.pg-cp-footer{padding:8px 12px;border-top:1px solid #30363d;display:flex;gap:6px}
+#pg-analyse-btn{flex:1;padding:5px;font-size:11px;font-weight:600;background:#6e40c9;border:none;border-radius:4px;color:#fff;cursor:pointer}
+#pg-analyse-btn:hover{background:#8957e5}
+#pg-add-report-btn{padding:5px 9px;font-size:11px;display:none;background:#1f6feb;border:none;border-radius:4px;color:#fff;cursor:pointer}
+
+.pg-footer{font-size:10px;color:#21262d;text-align:center;padding:6px 12px 3px}
+
+/* Scan button */
+.pg-scan-btn{width:calc(100% - 24px);margin:8px 12px;padding:8px 10px;background:#1f6feb;border:none;border-radius:5px;color:#fff;cursor:pointer;font-size:12px;font-weight:600}
+.pg-scan-btn:hover{background:#388bfd}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="pg-hdr">
+  <div class="pg-hdr-left">
+    <span class="pg-logo">🛡 PhishGuard <span style="font-size:8px;background:linear-gradient(135deg,#1f6feb,#388bfd);color:#fff;padding:1px 4px;border-radius:3px;margin-left:3px;font-weight:700">PRO</span></span>
+  </div>
+  <button class="pg-gear" id="gearBtn" title="Settings">⚙</button>
+</div>
+
+<!-- Main body -->
+<div class="pg-body" id="pgBody">
+  <div class="pg-idle" id="idleMsg">Loading email…</div>
+</div>
+
+<!-- Settings panel -->
+<div id="pg-settings">
+  <div class="pg-set-title">⚙ Settings</div>
+
+  <div class="pg-set-section">
+    <div class="pg-set-label">VirusTotal API Key</div>
+    <div class="pg-set-hint">Free key at virustotal.com → your profile → API key</div>
+    <input type="password" class="pg-set-input" id="vtKeyInput" placeholder="Paste your VT API key here…">
+    <button class="pg-set-btn" id="vtSaveBtn">Save API Key</button>
+    <button class="pg-set-btn secondary" id="vtClearBtn">Clear Key</button>
+    <div class="pg-set-msg" id="vtMsg"></div>
+  </div>
+
+  <div class="pg-set-section">
+    <div class="pg-set-label">Claude AI API Key</div>
+    <div class="pg-set-hint">Get a key at console.anthropic.com</div>
+    <input type="password" class="pg-set-input" id="aiKeyInput" placeholder="sk-ant-…">
+    <button class="pg-set-btn" id="aiSaveBtn">Save API Key</button>
+    <button class="pg-set-btn secondary" id="aiClearBtn">Clear Key</button>
+    <div class="pg-set-msg" id="aiMsg"></div>
+  </div>
+
+  <div class="pg-set-section">
+    <div class="pg-set-label">Features</div>
+    <div class="pg-set-checks">
+      <label><input type="checkbox" id="chkVT"> VirusTotal URL scan</label>
+      <label><input type="checkbox" id="chkIntel"> Domain intelligence (RDAP/WHOIS)</label>
+    </div>
+  </div>
+
+  <button class="pg-set-btn secondary" id="backBtn">← Back</button>
+</div>
+
+<!-- Report modal (full-screen overlay) -->
+<div class="pg-report-modal" id="reportModal">
+  <div class="pg-report-hdr">
+    <h3>🛡 PhishGuard Report</h3>
+    <input id="rptSearch" placeholder="🔍 Search…" style="background:#0d1117;border:1px solid #30363d;color:#c9d1d9;padding:3px 7px;border-radius:4px;font-size:10px;width:120px;outline:none">
+    <span id="rptSearchStatus" style="font-size:10px;color:#8b949e;min-width:40px"></span>
+    <button class="pg-report-btn" id="rptCopyBtn">📋 Copy</button>
+    <button class="pg-report-btn pr" id="rptDlBtn">⬇ Download</button>
+    <button class="pg-report-btn" id="rptAiBtn" style="background:#6e40c9;border-color:#6e40c9;color:#fff">🤖 Claude</button>
+    <button class="pg-report-btn" id="rptCloseBtn">✕ Close</button>
+  </div>
+  <div style="display:flex;flex:1;overflow:hidden">
+    <pre class="pg-report-pre" id="rptPre"></pre>
+    <!-- Claude side panel inside report -->
+    <div class="pg-claude-panel hidden" id="pgClaudePanel">
+      <div class="pg-cp-hdr">
+        <span class="pg-cp-title">🤖 Claude AI</span>
+        <button class="pg-cp-close" id="pgCpClose">✕</button>
+      </div>
+      <div class="pg-cp-key-row">
+        <input id="pg-apikey" type="password" placeholder="sk-ant-… Anthropic API key" autocomplete="off">
+        <button id="pg-save-key">Save</button>
+      </div>
+      <div class="pg-cp-body">
+        <div id="pg-claude-status">Enter your API key and click Analyse.</div>
+        <div class="pg-cp-response" id="pg-cp-response"></div>
+      </div>
+      <div class="pg-cp-footer">
+        <button id="pg-analyse-btn">✦ Analyse with Claude</button>
+        <button id="pg-add-report-btn">＋ Add to report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="taskpane.js"></script>
+</body>
+</html>
